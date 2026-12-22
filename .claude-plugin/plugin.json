@@ -1,0 +1,10 @@
+{
+  "name": "marathon-design",
+  "version": "0.1.0",
+  "description": "Visual design in a bold, graphic sci-fi UI style inspired by the game Marathon.",
+  "author": {
+    "name": "Sumeru Gowda"
+  },
+  "license": "MIT",
+  "keywords": ["design", "ui", "visual-style", "sci-fi"]
+}

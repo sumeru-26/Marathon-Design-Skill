@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Example: story frame</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,700&family=Inter+Tight:wght@800;900&family=JetBrains+Mono:wght@400;500&family=Doto:wght@700&family=Noto+Sans+SC:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/tokens.css">
+<link rel="stylesheet" href="../assets/effects.css">
+<style>
+  /* Clutter data: this example pretends the design is for a project called
+     "Kestrel Drift", version 0.3.1, launching 2027-03-14.
+     Project-derived strings: KSTRL_DRFT, KD-0.3.1, T-27.03.14, KESTREL DRIFT.
+     Nonsense strings: QX EXC FF +, ORGN_SOL_YRS, SOL.2004.X22, 00 M.
+     CJK: 目的地 (destination) beside SYSTEM, 坐标 (coordinates) by the orbit,
+     路径 (path) knocked out of the bottom-right slab. */
+
+  /* Sample palette: a user would supply these.
+     Yellow ground, red-orange accent, black ink.
+     The accent is darkened just enough to pass 3:1 for large text on the ground. */
+  :root {
+    --m-ground: #e4de12;
+    --m-accent: #d42a0e;
+    --m-accent-2: #111111;
+    --m-tone: #c7c10c;
+    --m-ink: #111111;
+    --m-dark: #050505;
+  }
+
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--m-dark); min-height: 100vh; display: grid; place-items: center; }
+
+  .frame {
+    position: relative;
+    width: min(100vw, 177.78vh);
+    aspect-ratio: 16 / 9;
+    background: var(--m-ground);
+    overflow: hidden;
+    font-family: var(--m-font-mono);
+    color: var(--m-accent-2);
+    container-type: inline-size;
+    --m-letterbox: 5.5cqw;
+    --m-pitch: 4cqw;
+  }
+
+  /* Accent slabs cropping in from the edges (hero support, not clutter) */
+  .slab { position: absolute; background: var(--m-accent); }
+  .slab.a { top: 0; left: 0; width: 6cqw; height: 34%; }
+  .slab.b { top: 0; right: 30cqw; width: 18cqw; height: 16%; }
+  .slab.c { bottom: 0; right: 0; width: 9cqw; height: 40%; }
+  .slab.steps { right: 22cqw; bottom: 16%; width: 3cqw; height: 3cqw;
+    box-shadow: 3cqw 3cqw 0 var(--m-accent), 0 6cqw 0 var(--m-accent); }
+
+  /* Safe-area corner brackets */
+  .safe { position: absolute; inset: calc(var(--m-letterbox) + 2cqw) 3cqw; color: var(--m-tone); --m-c: 2cqw; }
+
+  /* Hero: duplicated year */
+  .hero {
+    position: absolute; left: 8cqw; top: 30%;
+    font-family: var(--m-font-grotesk); font-weight: 900;
+    letter-spacing: var(--m-tracking-tight); line-height: 0.85;
+    color: var(--m-accent);
+  }
+  .hero .kicker { font-family: var(--m-font-wide); font-stretch: 125%; font-weight: 700; font-size: 3.2cqw;
+    background: var(--m-accent); color: var(--m-accent-2); padding: 0 0.4cqw; display: inline-block; }
+  .hero .num { font-size: 13cqw; display: block; }
+  .hero .sub { font-family: var(--m-font-mono); font-size: 1.1cqw; letter-spacing: var(--m-tracking-micro); margin-top: 1cqw; color: var(--m-accent-2); }
+  .echo { position: absolute; right: 3cqw; top: 38%; font-family: var(--m-font-grotesk); font-weight: 900;
+    font-size: 9cqw; letter-spacing: var(--m-tracking-tight); color: var(--m-accent); }
+
+  /* Orbit diagram */
+  .orbit { position: absolute; left: 45%; top: 26%; width: 22cqw; color: var(--m-accent-2); }
+
+  /* Mirrored tonal data blocks */
+  .data { position: absolute; font-size: 0.85cqw; display: grid; gap: 0.4cqw; }
+  .data.l { left: 8cqw; top: calc(var(--m-letterbox) + 4cqw); }
+  .data.r { right: 12cqw; bottom: calc(var(--m-letterbox) + 7cqw); text-align: right; }
+  .data .bc { height: 1.6cqw; width: 12cqw; color: var(--m-tone); }
+  .data.r .bc { margin-left: auto; }
+
+  .tag { position: absolute; font-family: var(--m-font-pixel); font-weight: 700; font-size: 1.4cqw; color: var(--m-accent); }
+  .tag.t1 { left: 30%; top: calc(var(--m-letterbox) + 3cqw); }
+  .tag.t2 { left: 30%; bottom: calc(var(--m-letterbox) + 6cqw); }
+  .vert { position: absolute; left: 3.5cqw; top: 46%; }
+
+  .dest { position: absolute; right: 3cqw; top: calc(var(--m-letterbox) + 3cqw); text-align: right;
+    font-family: var(--m-font-wide); font-stretch: 125%; font-weight: 700; font-size: 2.2cqw; line-height: 1.05; color: var(--m-accent-2); }
+
+  .m-subtitle { position: absolute; left: 0; right: 0; bottom: calc(var(--m-letterbox) + 1.5cqw);
+    font-size: 1.35cqw; }
+
+  .m-letterbox::before, .m-letterbox > .m-letterbox-bottom { height: var(--m-letterbox); }
+
+  .cjk-dest { position: absolute; right: 3cqw; top: calc(var(--m-letterbox) + 8.2cqw);
+    font-size: 1.6cqw; color: var(--m-accent); }
+  .cjk-coord { position: absolute; left: 42%; top: 27%; font-size: 1cqw; color: var(--m-tone); }
+  .cjk-path { position: absolute; right: 0.3cqw; top: 66%; font-size: 4.2cqw; color: var(--m-ground); } /* knocked out of slab c */
+</style>
+</head>
+<body>
+  <!-- Screen type: story/cutscene frame (clutter budget: high) -->
+  <main class="frame m-letterbox m-scanlines" aria-label="Story frame example">
+
+    <!-- Tonal plus-mark field on its own layer -->
+    <div class="m-plus-field" style="position:absolute; inset:0" aria-hidden="true"></div>
+
+    <!-- Accent slabs -->
+    <div class="slab a"></div>
+    <div class="slab b"></div>
+    <div class="slab c"></div>
+    <div class="slab steps"></div>
+
+    <!-- Safe-area corners (tonal) -->
+    <div class="safe m-corners" aria-hidden="true"></div>
+
+    <!-- Clutter cluster, top-left (tonal) -->
+    <div class="data l m-micro" aria-hidden="true">
+      <span>KSTRL_DRFT &nbsp;KD-0.3.1</span>
+      <span>QX&nbsp;EXC&nbsp;FF&nbsp;+</span>
+      <div class="bc m-barcode"></div>
+      <span>ORGN_SOL_YRS</span>
+    </div>
+
+    <!-- Clutter cluster, bottom-right (mirrored) -->
+    <div class="data r m-micro" aria-hidden="true">
+      <span>ORGN_SOL_YRS</span>
+      <div class="bc m-barcode m-mirror"></div>
+      <span>QX&nbsp;EXC&nbsp;FF&nbsp;+</span>
+      <span>T-27.03.14 &nbsp;KD-0.3.1</span>
+    </div>
+
+    <span class="tag t1" aria-hidden="true">00 &nbsp;M</span>
+    <span class="tag t2" aria-hidden="true">00 &nbsp;M</span>
+    <span class="vert m-micro m-vertical" aria-hidden="true">HELIO_TRANSIT_ARC</span>
+
+    <!-- Hero -->
+    <div class="hero">
+      <span class="kicker">YEAR</span>
+      <span class="num">3104</span>
+      <span class="sub">DEPARTURE // KESTREL DRIFT</span>
+    </div>
+
+    <!-- Hero support: orbit diagram -->
+    <svg class="orbit" viewBox="0 0 200 200" fill="none" stroke="currentColor" aria-hidden="true">
+      <circle cx="60" cy="100" r="34" stroke-width="1"/>
+      <circle cx="60" cy="100" r="24" stroke-width="1"/>
+      <circle cx="60" cy="100" r="14" stroke-width="1"/>
+      <circle cx="60" cy="100" r="3" fill="currentColor"/>
+      <path d="M60 100 C 100 70, 130 80, 160 100" stroke-width="1"/>
+      <rect x="146" y="86" width="28" height="28" stroke-width="1"/>
+      <rect x="153" y="93" width="14" height="14" stroke-width="1"/>
+      <rect x="158" y="98" width="4" height="4" fill="currentColor"/>
+      <text x="26" y="58" font-size="7" font-family="JetBrains Mono, monospace" fill="currentColor" stroke="none">SOL.2004.X22</text>
+    </svg>
+
+    <div class="dest">SYSTEM<br>VEGA REACH (2)</div>
+    <span class="cjk-dest m-cjk m-cjk--inline" lang="zh-Hans">目的地</span>
+    <span class="cjk-coord m-cjk" lang="zh-Hans" aria-hidden="true">坐标</span>
+    <span class="cjk-path m-cjk m-cjk--inline" lang="zh-Hans" aria-hidden="true">路径</span>
+    <div class="echo" aria-hidden="true">3104</div>
+
+    <p class="m-subtitle">—The colonies on both worlds are watching—</p>
+
+    <div class="m-letterbox-bottom" aria-hidden="true"></div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,168 @@
+/* Marathon-inspired clutter & screen-treatment utilities.
+ * Requires tokens.css. All colors come from the role variables.
+ * See references/visual-clutter.md for when (and how sparingly) to use each.
+ */
+
+/* ---------- Screen treatments ---------- */
+
+/* Fine scanlines over a whole frame. Put on a positioned container (uses ::after). */
+.m-scanlines { position: relative; }
+.m-scanlines::after {
+  content: "";
+  position: absolute; inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 0.14) 0 1px,
+    transparent 1px 3px
+  );
+  mix-blend-mode: multiply;
+}
+
+/* Bloom on bright elements over a dark ground (text or SVG strokes). */
+.m-glow { filter: drop-shadow(0 0 6px currentColor); }
+
+/* Letterbox bars for story/cutscene frames. Uses ::before for the top bar;
+ * add an empty .m-letterbox-bottom child for the bottom bar. */
+.m-letterbox { position: relative; }
+.m-letterbox::before,
+.m-letterbox > .m-letterbox-bottom {
+  content: "";
+  position: absolute; left: 0; right: 0;
+  height: var(--m-letterbox);
+  background: var(--m-dark);
+  z-index: 5;
+}
+.m-letterbox::before { top: 0; }
+.m-letterbox > .m-letterbox-bottom { bottom: 0; }
+
+/* ---------- Field textures (tonal) ---------- */
+
+/* Field of small "+" marks in the tone color. Uses ::before, so put it on its
+ * own layer (not on an element already using .m-letterbox). Set --m-pitch to
+ * change spacing (default 48px). */
+.m-plus-field { position: relative; }
+.m-plus-field::before {
+  content: "";
+  position: absolute; inset: 0;
+  pointer-events: none;
+  background: var(--m-tone);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M24 20v8M20 24h8' stroke='black' stroke-width='1'/%3E%3C/svg%3E") 0 0 / var(--m-pitch, 48px) var(--m-pitch, 48px) repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M24 20v8M20 24h8' stroke='black' stroke-width='1'/%3E%3C/svg%3E") 0 0 / var(--m-pitch, 48px) var(--m-pitch, 48px) repeat;
+}
+
+/* Dot field / halftone. */
+.m-dot-field {
+  background-image: radial-gradient(var(--m-tone) 1px, transparent 1.5px);
+  background-size: 10px 10px;
+}
+
+/* Checkerboard in accent + ground. */
+.m-checker {
+  --m-cell: 40px;
+  background-color: var(--m-ground);
+  background-image: conic-gradient(var(--m-accent) 25%, transparent 0 50%, var(--m-accent) 0 75%, transparent 0);
+  background-size: calc(var(--m-cell) * 2) calc(var(--m-cell) * 2);
+}
+
+/* ---------- Graphic fragments ---------- */
+
+/* Hazard stripes (45°). */
+.m-hazard {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--m-accent) 0 10px,
+    transparent 10px 20px
+  );
+}
+
+/* Barcode: uneven vertical stripes. */
+.m-barcode {
+  background: repeating-linear-gradient(
+    to right,
+    currentColor 0 2px, transparent 2px 4px,
+    currentColor 4px 5px, transparent 5px 9px,
+    currentColor 9px 13px, transparent 13px 14px,
+    currentColor 14px 15px, transparent 15px 19px,
+    currentColor 19px 20px, transparent 20px 23px
+  );
+}
+
+/* Placeholder box with an X. */
+.m-xbox {
+  border: 1px solid currentColor;
+  background:
+    linear-gradient(to top right, transparent calc(50% - 0.5px), currentColor 50%, transparent calc(50% + 0.5px)),
+    linear-gradient(to bottom right, transparent calc(50% - 0.5px), currentColor 50%, transparent calc(50% + 0.5px));
+}
+
+/* Viewfinder corner brackets around an element. */
+.m-corners {
+  --m-c: 14px;
+  --m-w: 2px;
+  background:
+    linear-gradient(currentColor, currentColor) top left / var(--m-c) var(--m-w),
+    linear-gradient(currentColor, currentColor) top left / var(--m-w) var(--m-c),
+    linear-gradient(currentColor, currentColor) top right / var(--m-c) var(--m-w),
+    linear-gradient(currentColor, currentColor) top right / var(--m-w) var(--m-c),
+    linear-gradient(currentColor, currentColor) bottom left / var(--m-c) var(--m-w),
+    linear-gradient(currentColor, currentColor) bottom left / var(--m-w) var(--m-c),
+    linear-gradient(currentColor, currentColor) bottom right / var(--m-c) var(--m-w),
+    linear-gradient(currentColor, currentColor) bottom right / var(--m-w) var(--m-c);
+  background-repeat: no-repeat;
+}
+
+/* ---------- Type helpers ---------- */
+
+.m-micro {
+  font-family: var(--m-font-mono);
+  font-size: var(--m-size-micro);
+  letter-spacing: var(--m-tracking-micro);
+  text-transform: uppercase;
+  color: var(--m-tone);
+  line-height: 1.3;
+}
+.m-vertical { writing-mode: vertical-rl; }
+
+/* CJK label: upright characters, vertical by default. Add .m-cjk--inline for horizontal. */
+.m-cjk {
+  font-family: var(--m-font-cjk);
+  font-weight: 700;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  letter-spacing: 0.15em;
+}
+.m-cjk--inline { writing-mode: horizontal-tb; letter-spacing: 0.05em; }
+.m-flip { transform: rotate(180deg); }
+.m-mirror { transform: scaleX(-1); }
+.m-ghost {
+  color: var(--m-tone);
+  opacity: 0.35;
+  pointer-events: none;
+  user-select: none;
+}
+.m-subtitle {
+  font-family: var(--m-font-mono);
+  font-size: var(--m-size-body);
+  color: var(--m-ink);
+  text-align: center;
+}
+
+/* ---------- Glitch ---------- */
+
+/* Displaced horizontal slice: apply to a duplicate layer clipped to one band. */
+.m-slice {
+  clip-path: inset(var(--m-slice-top, 40%) 0 var(--m-slice-bottom, 52%) 0);
+  transform: translateX(var(--m-slice-shift, 12px));
+}
+
+/* RGB split on text. */
+.m-rgb-split {
+  text-shadow: -2px 0 var(--m-accent), 2px 0 var(--m-accent-2, var(--m-tone));
+}
+
+/* Stepped motion for counters / type-on. */
+@media (prefers-reduced-motion: no-preference) {
+  .m-blink { animation: m-blink 1s steps(1, end) infinite; }
+}
+@keyframes m-blink { 50% { opacity: 0; } }

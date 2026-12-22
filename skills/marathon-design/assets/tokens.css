@@ -1,0 +1,46 @@
+/* Marathon-inspired design tokens (template)
+ *
+ * Color values are intentionally left for the user to choose.
+ * Fill each role with the user's colors; if none are given, choose
+ * colors that follow references/color.md:
+ *   - ground: a dark neutral OR a full-bleed saturated hue
+ *   - accent(s): harsh, maximally saturated, high tension against the ground
+ *   - tone: the ground shifted a step lighter/darker (most clutter uses this)
+ */
+:root {
+  /* Color roles: replace each <...> with a real value */
+  --m-ground: <ground>;     /* frame fill */
+  --m-ink: <ink>;           /* readable text on the ground */
+  --m-accent: <accent>;     /* hero elements, slabs, primary button */
+  --m-accent-2: <accent-2>; /* optional; tiny amounts only */
+  --m-tone: <tone>;         /* tonal clutter: ground ± one step */
+  --m-dark: <dark>;         /* letterbox bars, menu charcoal */
+
+  /* Type roles: suggestions; map the user's fonts here if given */
+  --m-font-condensed: "Big Shoulders Display", "Anton", "Bebas Neue", sans-serif;
+  --m-font-wide: "Archivo", "Krona One", "Michroma", sans-serif;  /* use font-stretch: 125% with Archivo */
+  --m-font-grotesk: "Inter Tight", "Archivo Black", "Helvetica Neue", Arial, sans-serif;
+  --m-font-serif: "Bodoni Moda", "Playfair Display", "DM Serif Display", serif;
+  --m-font-mono: "JetBrains Mono", "IBM Plex Mono", "Space Mono", ui-monospace, monospace;
+  --m-font-pixel: "Doto", "Silkscreen", "VT323", monospace;
+  /* CJK: list the face for the script in use first (SC = Chinese, JP, KR) */
+  --m-font-cjk: "Noto Sans SC", "Noto Sans JP", "Noto Sans KR", sans-serif;
+
+  /* Scale: extreme jumps, no gentle steps */
+  --m-size-micro: 0.5625rem;  /* 9px: clutter labels */
+  --m-size-label: 0.6875rem;  /* 11px */
+  --m-size-body: 0.9375rem;   /* 15px: mono body/subtitles */
+  --m-size-h2: 1.75rem;
+  --m-size-hero: clamp(4rem, 14vw, 12rem);
+
+  --m-tracking-micro: 0.2em;
+  --m-tracking-wide: 0.12em;
+  --m-tracking-tight: -0.03em;
+
+  /* Layout */
+  --m-grid-cols: 12;
+  --m-gutter: 16px;
+  --m-rule: 1px solid var(--m-tone);
+  --m-bar: 4px;               /* heavy emphasis rule */
+  --m-letterbox: 6vh;
+}
