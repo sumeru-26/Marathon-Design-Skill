@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skill comparison</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100vh; display: flex; flex-direction: column; font: 14px system-ui, sans-serif; background: #ddd; color: #111; }
+  header { display: flex; flex-wrap: wrap; gap: 8px 24px; padding: 8px 12px; background: #fff; border-bottom: 1px solid #aaa; }
+  button { font: inherit; padding: 4px 10px; border: 1px solid #999; background: #fff; border-radius: 4px; cursor: pointer; }
+  button[aria-pressed="true"] { background: #111; color: #fff; border-color: #111; }
+  main { flex: 1; min-height: 0; display: flex; gap: 8px; padding: 8px; }
+  section { flex: 1; min-width: 0; display: flex; flex-direction: column; background: #fff; }
+  section[hidden] { display: none; }
+  h2 { margin: 0; padding: 6px 10px; font-size: 13px; display: flex; justify-content: space-between; }
+  .view { flex: 1; min-height: 0; overflow: hidden; }
+  iframe { border: 0; transform-origin: 0 0; background: #fff; }
+</style>
+</head>
+<body>
+<header>
+  <div id="pages" role="group" aria-label="Page"></div>
+  <div id="modes" role="group" aria-label="View"></div>
+</header>
+<main></main>
+<script>
+  const { sites, pages } = /*CONFIG*/null;
+  let page = pages[0], mode = 'both';
+  const main = document.querySelector('main');
+
+  const panes = sites.map(site => {
+    const el = document.createElement('section');
+    el.innerHTML = '<h2><span></span><a target="_blank">Open in new tab</a></h2><div class="view"><iframe></iframe></div>';
+    el.querySelector('span').textContent = site.label;
+    el.querySelector('iframe').title = site.label;
+    main.append(el);
+    return { site, el };
+  });
+
+  // Side by side, each site is laid out at desktop width and scaled down to fit,
+  // so neither one drops to its tablet layout.
+  function fit() {
+    for (const { el } of panes) {
+      const view = el.querySelector('.view'), frame = el.querySelector('iframe');
+      const width = mode === 'both' ? Math.max(1440, view.clientWidth) : view.clientWidth;
+      const scale = view.clientWidth / width || 1;
+      frame.style.width = width + 'px';
+      frame.style.height = view.clientHeight / scale + 'px';
+      frame.style.transform = `scale(${scale})`;
+    }
+  }
+  function load() {
+    for (const { site, el } of panes) {
+      const url = site.url + page;
+      el.querySelector('iframe').src = url;
+      el.querySelector('a').href = url;
+    }
+  }
+  function buttons(id, items, current, pick) {
+    const box = document.getElementById(id);
+    for (const [value, label] of items) {
+      const b = document.createElement('button');
+      b.textContent = label;
+      b.setAttribute('aria-pressed', value === current);
+      b.onclick = () => {
+        for (const other of box.children) other.setAttribute('aria-pressed', other === b);
+        pick(value);
+      };
+      box.append(b, ' ');
+    }
+  }
+  buttons('pages', pages.map(p => [p, p.replace('.html', '').replace('index', 'home')]), page, p => { page = p; load(); });
+  buttons('modes', [['both', 'side by side'], ...sites.map(s => [s.id, 'only ' + s.label.toLowerCase()])], mode, m => {
+    mode = m;
+    for (const { site, el } of panes) el.hidden = m !== 'both' && m !== site.id;
+    fit();
+  });
+  addEventListener('resize', fit);
+  load();
+  fit();
+</script>
+</body>
+</html>

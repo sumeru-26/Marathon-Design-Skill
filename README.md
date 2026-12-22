@@ -24,6 +24,10 @@ skills/marathon-design/
     effects.css                        scanlines, plus fields, barcodes, hazard stripes, corners
   examples/
     story-frame.html                   a complete cutscene-style frame
+testing/                               builds and hosts a with/without comparison
+  run.mjs                              the test script
+  brief.md                             the website instructions given to both builds
+  compare.html                         the side-by-side viewer
 reference-screenshots/                 the inspiration (not part of the installed skill)
   game-screenshots/                    in-game UI, cutscenes and story screens
   digital-background/                  frames from the game's moodboard
@@ -43,6 +47,32 @@ Ask for a design and name your colors, or leave them out:
 > Make a Marathon-style title card for "Night Shift" using electric blue and lime.
 
 > Design a story-screen landing page in the Marathon style.
+
+## Testing
+
+The test script has Claude build the same website twice, once with normal Claude Code and
+once with this skill, then hosts both on your computer so you can compare them. You need
+[Node.js](https://nodejs.org) 22 or newer and a signed-in `claude` command.
+
+```
+node testing/run.mjs
+```
+
+Each site has a company home page, a data dashboard, a long blog article and a settings
+page. When both are done, a side-by-side view opens at `http://localhost:4100`, and each
+site also gets its own address. A run uses your Claude plan or API credit.
+
+| Command | What it does |
+|---|---|
+| `node testing/run.mjs --colors "electric blue and lime"` | Ask both builds for specific colors |
+| `node testing/run.mjs --model sonnet` | Use a different model (the default is `opus`) |
+| `node testing/run.mjs --serve` | Host the most recent run again without rebuilding |
+| `node testing/run.mjs --help` | List every option |
+
+Both builds get the same instructions from [`testing/brief.md`](testing/brief.md); the
+skill build is also told to use the skill. Your own settings, plugins and MCP servers are
+ignored, so the skill is the only difference. Results and logs are saved in
+`testing/output/`, which Git ignores.
 
 ## Inspiration
 
